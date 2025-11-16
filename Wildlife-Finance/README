@@ -1,0 +1,155 @@
+# Wildlife Guardian Token (WGT)
+
+A decentralized conservation platform built on the Stacks blockchain that enables transparent funding, community governance, and direct support for wildlife protection projects.
+
+## Overview
+Wildlife Guardian Token is a SIP-010 compliant fungible token that empowers conservation efforts through blockchain technology. Token holders can create conservation projects, donate to verified initiatives, vote on project priorities, and track the real-time impact of their contributions with complete transparency.
+
+## Features
+###  Conservation Project Management
+- Create and register wildlife conservation projects
+- Set funding goals and track progress in real-time
+- Transparent project lifecycle management
+- Project creators can receive direct funding
+
+###  Token Economics
+- SIP-010 standard compliant fungible token
+- Mintable by contract administrator
+- Burnable by token holders
+- 6 decimal places precision
+- Secure transfer mechanism with memo support
+
+###  Community Governance
+- Token-weighted voting system
+- Vote for conservation priorities
+- One vote per user per project
+- Transparent vote tracking and aggregation
+
+###  Direct Contributions
+- Donate tokens directly to project creators
+- Track individual and cumulative donations
+- Support multiple projects simultaneously
+- Immutable donation records
+
+## Smart Contract Architecture
+### Token Metadata
+- **Name**: Wildlife Guardian Token
+- **Symbol**: WGT
+- **Decimals**: 6
+- **URI**: https://wildlife-guardian.org/token-metadata
+
+### Core Components
+#### 1. Token Functions
+- `transfer` - Transfer tokens between addresses
+- `mint-tokens` - Mint new tokens (admin only)
+- `burn-tokens` - Burn tokens from sender's balance
+- `get-balance` - Query token balance
+- `get-total-supply` - Get total token supply
+
+#### 2. Project Management
+- `register-conservation-project` - Create new conservation project
+- `deactivate-conservation-project` - Close a project (creator/admin only)
+- `get-project-details` - Query project information
+- `get-current-project-count` - Get total number of projects
+
+#### 3. Contribution System
+- `contribute-to-project` - Donate tokens to a project
+- `get-user-contribution-amount` - Query user's donations to a project
+
+#### 4. Governance System
+- `cast-project-vote` - Vote for a conservation project
+- `get-project-total-votes` - Query total votes for a project
+- `get-user-voting-weight` - Query user's vote on a project
+
+#### 5. Administrative Functions
+- `update-token-metadata-uri` - Update token metadata URI (admin only)
+
+## Error Codes
+| Code | Constant | Description |
+|------|----------|-------------|
+| u100 | ERR-UNAUTHORIZED-ACCESS | Caller lacks required permissions |
+| u101 | ERR-INSUFFICIENT-TOKEN-BALANCE | Insufficient token balance |
+| u102 | ERR-INVALID-TOKEN-AMOUNT | Invalid amount specified |
+| u103 | ERR-SENDER-MISMATCH | Transaction sender mismatch |
+| u104 | ERR-CONSERVATION-PROJECT-NOT-FOUND | Project does not exist |
+| u105 | ERR-PROJECT-ALREADY-CLOSED | Project is no longer active |
+| u106 | ERR-DUPLICATE-VOTE-ATTEMPT | User has already voted |
+| u107 | ERR-INVALID-PROJECT-PARAMETERS | Invalid project parameters |
+| u108 | ERR-VOTING-POWER-EXCEEDED | Vote weight exceeds balance |
+
+## Configuration
+
+### Constants
+- **Minimum Funding Goal**: 1,000,000 micro-tokens (1 WGT)
+- **Maximum Project Name Length**: 100 characters
+- **Maximum Project Description Length**: 500 characters
+
+## Usage Examples
+### Creating a Conservation Project
+
+```clarity
+(contract-call? .wildlife-guardian-token register-conservation-project
+  u"Save the Amazon Rainforest"
+  u"A comprehensive project to protect 10,000 hectares of Amazon rainforest through community engagement and sustainable practices."
+  u100000000) ;; 100 WGT funding goal
+```
+
+### Contributing to a Project
+
+```clarity
+(contract-call? .wildlife-guardian-token contribute-to-project
+  u1 ;; project-identifier
+  u5000000) ;; 5 WGT donation
+```
+
+### Voting for a Project
+```clarity
+(contract-call? .wildlife-guardian-token cast-project-vote
+  u1 ;; project-identifier
+  u10000000) ;; 10 WGT voting weight
+```
+
+### Querying Project Details
+```clarity
+(contract-call? .wildlife-guardian-token get-project-details u1)
+```
+
+## Security Features
+
+### Input Validation
+- All principal addresses are validated using `is-standard`
+- Project identifiers must be greater than zero
+- Token amounts must be positive
+- String inputs validated for non-empty content
+
+### Authorization Checks
+- Transfer sender verification
+- Admin-only minting and metadata updates
+- Project creator authorization for deactivation
+- Balance verification before transfers and votes
+
+### Data Integrity
+- Immutable donation records
+- One-time voting per project
+- Active project validation
+- Atomic state updates
+
+## Project Lifecycle
+1. **Creation**: Any user can create a conservation project with a title, description, and funding goal
+2. **Active**: Projects accept donations and votes while active
+3. **Funding**: Donations go directly to project creators
+4. **Governance**: Community votes prioritize important projects
+5. **Closure**: Creators or admin can deactivate completed projects
+
+## Storage Structure
+### Maps
+- `conservation-project-registry` - Stores all project details
+- `individual-project-votes` - Tracks individual voting records
+- `aggregated-project-votes` - Stores cumulative votes per project
+- `contributor-donation-ledger` - Records all donations
+
+### Variables
+- `token-full-name` - Token name
+- `token-ticker-symbol` - Token symbol
+- `token-metadata-uri` - Token metadata URI
+- `next-project-identifier` - Project ID counter
